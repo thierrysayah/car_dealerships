@@ -25,7 +25,7 @@ const dataFont = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000"),
+  metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3200"),
   title: {
     default: "Sayarat — Used cars in Lebanon",
     template: "%s · Sayarat",
