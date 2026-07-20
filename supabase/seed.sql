@@ -70,13 +70,13 @@ on conflict (dealer_id, profile_id) do nothing;
 
 -- --- Vehicles ---
 -- Dealer listings (Anwar: direct_publish → active/not_required)
-insert into vehicles (id, listing_reference, slug, seller_type, dealer_id, branch_id, make_id, model_id, trim, year,
+insert into vehicles (id, listing_reference, slug, seller_type, dealer_id, seller_profile_id, branch_id, make_id, model_id, trim, year,
   price_minor, currency, negotiable, mileage, transmission, fuel_type, body_type, drivetrain, engine_size, cylinders,
   exterior_color, interior_color, condition, number_of_owners, service_history, description, city,
   status, moderation_status, payment_status, creation_source, publication_source, created_by_profile_id, published_by_profile_id, published_at)
 values
   ('60000000-0000-0000-0000-000000000001', 'LB-4F9K2', 'toyota-land-cruiser-prado-2021', 'dealer',
-   '40000000-0000-0000-0000-000000000001', '50000000-0000-0000-0000-000000000001',
+   '40000000-0000-0000-0000-000000000001', null, '50000000-0000-0000-0000-000000000001',
    '10000000-0000-0000-0000-000000000001', '20000000-0000-0000-0000-000000000001', 'TXL', 2021,
    3700000, 'USD', true, 78400, 'automatic', 'petrol', 'suv', '4wd', '2.7L', 4, 'Pearl White', 'Beige', 'excellent', 1,
    'Full Toyota service history', 'One owner, agency-maintained Prado. New tyres, ready to drive.', 'Beirut',
@@ -84,7 +84,7 @@ values
    '00000000-0000-0000-0000-0000000000b1', '00000000-0000-0000-0000-0000000000b1', now() - interval '10 days'),
 
   ('60000000-0000-0000-0000-000000000002', 'LB-3P8Q1', 'mercedes-benz-c-200-2020', 'dealer',
-   '40000000-0000-0000-0000-000000000001', '50000000-0000-0000-0000-000000000002',
+   '40000000-0000-0000-0000-000000000001', null, '50000000-0000-0000-0000-000000000002',
    '10000000-0000-0000-0000-000000000002', '20000000-0000-0000-0000-000000000004', 'AMG Line', 2020,
    2950000, 'USD', true, 41000, 'automatic', 'petrol', 'sedan', 'rwd', '2.0L', 4, 'Obsidian Black', 'Black', 'excellent', 1,
    null, 'Clean C 200 AMG Line, agency maintained.', 'Jounieh',
@@ -93,7 +93,7 @@ values
 
   -- Admin-created dealer vehicle (spec §35: at least one). Belongs to the dealership, not the admin.
   ('60000000-0000-0000-0000-000000000003', 'LB-9K5T7', 'toyota-hilux-2022', 'dealer',
-   '40000000-0000-0000-0000-000000000002', '50000000-0000-0000-0000-000000000003',
+   '40000000-0000-0000-0000-000000000002', null, '50000000-0000-0000-0000-000000000003',
    '10000000-0000-0000-0000-000000000001', '20000000-0000-0000-0000-000000000002', 'Adventure', 2022,
    4200000, 'USD', false, 33000, 'manual', 'diesel', 'pickup', '4wd', '2.8L', 4, 'Silver', 'Grey', 'excellent', 1,
    null, 'Low-mileage Hilux Adventure, added by the Sayarat team on behalf of Cedars Auto.', 'Zahle',
@@ -102,7 +102,7 @@ values
 
   -- Dealer vehicle awaiting moderation (Cedars policy = moderate_dealer_submissions). Not public.
   ('60000000-0000-0000-0000-000000000004', 'LB-2W6L8', 'toyota-rav4-2021', 'dealer',
-   '40000000-0000-0000-0000-000000000002', '50000000-0000-0000-0000-000000000003',
+   '40000000-0000-0000-0000-000000000002', null, '50000000-0000-0000-0000-000000000003',
    '10000000-0000-0000-0000-000000000001', '20000000-0000-0000-0000-000000000003', 'Hybrid', 2021,
    3150000, 'USD', true, 54000, 'cvt', 'hybrid', 'suv', 'awd', '2.5L', 4, 'Blue', 'Black', 'good', 1,
    null, 'RAV4 Hybrid submitted for review.', 'Zahle',
@@ -111,14 +111,14 @@ values
 
   -- Private listings (paid + approved → public)
   ('60000000-0000-0000-0000-000000000005', 'LB-6R1N3', 'honda-civic-2018', 'private',
-   null, null, '10000000-0000-0000-0000-000000000004', '20000000-0000-0000-0000-000000000006', 'EX', 2018,
+   null, '00000000-0000-0000-0000-0000000000c1', null, '10000000-0000-0000-0000-000000000004', '20000000-0000-0000-0000-000000000006', 'EX', 2018,
    1350000, 'USD', true, 89000, 'automatic', 'petrol', 'sedan', 'fwd', '1.5L', 4, 'Grey', 'Black', 'good', 2,
    null, 'Reliable daily driver, recently serviced. New brakes and battery.', 'Tripoli',
    'active', 'approved', 'paid', 'private_seller', 'moderation_approval',
    '00000000-0000-0000-0000-0000000000c1', '00000000-0000-0000-0000-0000000000a2', now() - interval '9 days'),
 
   ('60000000-0000-0000-0000-000000000006', 'LB-8D4V9', 'kia-picanto-2020', 'private',
-   null, null, '10000000-0000-0000-0000-000000000005', '20000000-0000-0000-0000-000000000007', 'LX', 2020,
+   null, '00000000-0000-0000-0000-0000000000c2', null, '10000000-0000-0000-0000-000000000005', '20000000-0000-0000-0000-000000000007', 'LX', 2020,
    890000, 'USD', false, 47000, 'automatic', 'petrol', 'hatchback', 'fwd', '1.2L', 4, 'White', 'Grey', 'excellent', 1,
    null, 'Low mileage city car, very economical. First owner, no accidents.', 'Saida',
    'active', 'approved', 'paid', 'private_seller', 'moderation_approval',

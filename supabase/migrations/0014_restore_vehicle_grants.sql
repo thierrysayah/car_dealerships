@@ -1,0 +1,13 @@
+-- 0014 — Revert 0013's column-level SELECT restriction.
+--
+-- Column-level SELECT on the base table is incompatible with PostgREST resource
+-- embedding: one-to-many embeds (e.g. vehicle_images) and some to-one embeds
+-- require table-level SELECT, so anon/authenticated reads that embed related
+-- rows fail with "permission denied for table vehicles".
+--
+-- Restore table-level SELECT. Row isolation is still enforced by RLS. VIN and
+-- plate_number remain unexposed by default at the application layer: the
+-- repository selects an explicit safe column list and the public_vehicles view
+-- omits them. A future hardening pass will move public reads onto a view-based
+-- read model (no embeds), where column-level protection can be reinstated.
+grant select on vehicles to anon, authenticated;
