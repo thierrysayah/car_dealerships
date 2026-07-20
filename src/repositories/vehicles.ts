@@ -11,59 +11,14 @@ import {
 } from "@/services/marketplace-query";
 
 /*
-  Vehicle data access. Uses Supabase when configured; otherwise falls back to
-  in-memory fixtures so the marketplace is reviewable before a backend exists.
-  Sensitive columns (vin, plate_number) are never selected here.
+  Vehicle data access. Public reads go through the `public_vehicles` view (a
+  flat, security-definer read model that omits vin/plate and masks private-seller
+  contact — see migration 0015). Falls back to in-memory fixtures when Supabase
+  is not configured so the marketplace is reviewable before a backend exists.
 */
 
-const PUBLIC_COLUMNS = [
-  "id",
-  "listing_reference",
-  "slug",
-  "seller_type",
-  "dealer_id",
-  "seller_profile_id",
-  "branch_id",
-  "trim",
-  "year",
-  "price_minor",
-  "currency",
-  "negotiable",
-  "mileage",
-  "mileage_unit",
-  "transmission",
-  "fuel_type",
-  "body_type",
-  "drivetrain",
-  "engine_size",
-  "cylinders",
-  "exterior_color",
-  "interior_color",
-  "condition",
-  "number_of_owners",
-  "accident_history",
-  "service_history",
-  "registration_location",
-  "description",
-  "city",
-  "status",
-  "moderation_status",
-  "payment_status",
-  "featured_status",
-  "creation_source",
-  "publication_source",
-  "published_at",
-  "expires_at",
-  "created_at",
-  "make:make_id(name)",
-  "model:model_id(name)",
-  "dealer:dealer_id(name, slug, city, phone, whatsapp_number, verification_status)",
-  "images:vehicle_images(id, image_url, thumbnail_url, alt_text, display_order, is_primary)",
-  "seller:seller_profile_id(full_name, city, phone, whatsapp_number, is_verified)",
-].join(", ");
-
 /* eslint-disable @typescript-eslint/no-explicit-any */
-function mapRow(row: any): Vehicle {
+function mapViewRow(row: any): Vehicle {
   const images: VehicleImage[] = (row.images ?? [])
     .map((i: any) => ({
       id: i.id,
@@ -79,20 +34,20 @@ function mapRow(row: any): Vehicle {
     row.seller_type === "dealer"
       ? {
           type: "dealer",
-          displayName: row.dealer?.name ?? "Dealer",
-          city: row.dealer?.city ?? row.city ?? null,
-          phone: row.dealer?.phone ?? null,
-          whatsappNumber: row.dealer?.whatsapp_number ?? null,
-          verified: row.dealer?.verification_status === "verified",
-          dealerSlug: row.dealer?.slug ?? null,
+          displayName: row.dealer_name ?? "Dealer",
+          city: row.dealer_city ?? row.city ?? null,
+          phone: row.dealer_phone ?? null,
+          whatsappNumber: row.dealer_whatsapp ?? null,
+          verified: row.dealer_verified ?? false,
+          dealerSlug: row.dealer_slug ?? null,
         }
       : {
           type: "private",
-          displayName: maskName(row.seller?.full_name),
-          city: row.seller?.city ?? row.city ?? null,
-          phone: row.seller?.phone ?? null,
-          whatsappNumber: row.seller?.whatsapp_number ?? null,
-          verified: false,
+          displayName: row.seller_display_name ?? "Private seller",
+          city: row.seller_city ?? row.city ?? null,
+          phone: row.seller_phone ?? null,
+          whatsappNumber: row.seller_whatsapp ?? null,
+          verified: row.seller_verified ?? false,
           dealerSlug: null,
         };
 
@@ -103,8 +58,8 @@ function mapRow(row: any): Vehicle {
     sellerType: row.seller_type,
     dealerId: row.dealer_id,
     branchId: row.branch_id,
-    make: row.make?.name ?? "",
-    model: row.model?.name ?? "",
+    make: row.make ?? "",
+    model: row.model ?? "",
     trim: row.trim,
     year: row.year,
     priceMinor: Number(row.price_minor),
@@ -142,27 +97,13 @@ function mapRow(row: any): Vehicle {
 }
 /* eslint-enable @typescript-eslint/no-explicit-any */
 
-/** Private sellers are shown by first name + last initial only. */
-function maskName(full?: string | null): string {
-  if (!full) return "Private seller";
-  const parts = full.trim().split(/\s+/);
-  if (parts.length === 1) return parts[0];
-  return `${parts[0]} ${parts[parts.length - 1][0]}.`;
-}
-
 async function loadAllPublic(): Promise<Vehicle[]> {
   const supabase = await createServerSupabase();
   if (!supabase) return VEHICLES;
 
-  const { data, error } = await supabase
-    .from("vehicles")
-    .select(PUBLIC_COLUMNS)
-    .is("deleted_at", null)
-    .eq("status", "active")
-    .in("moderation_status", ["approved", "not_required"]);
-
+  const { data, error } = await supabase.from("public_vehicles").select("*");
   if (error) throw new Error(`Failed to load vehicles: ${error.message}`);
-  return (data ?? []).map(mapRow);
+  return (data ?? []).map(mapViewRow);
 }
 
 export async function searchVehicles(
@@ -182,13 +123,12 @@ export async function getVehicleByReference(reference: string): Promise<Vehicle 
     return VEHICLES.find((v) => v.listingReference === reference) ?? null;
   }
   const { data, error } = await supabase
-    .from("vehicles")
-    .select(PUBLIC_COLUMNS)
+    .from("public_vehicles")
+    .select("*")
     .eq("listing_reference", reference)
-    .is("deleted_at", null)
     .maybeSingle();
   if (error) throw new Error(`Failed to load vehicle: ${error.message}`);
-  return data ? mapRow(data) : null;
+  return data ? mapViewRow(data) : null;
 }
 
 export async function getVehiclesForDealer(dealerId: string): Promise<Vehicle[]> {

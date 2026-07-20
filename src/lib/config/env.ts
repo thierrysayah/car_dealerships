@@ -38,7 +38,13 @@ const serverSchema = z.object({
   ADMIN_BOOTSTRAP_EMAIL: z.string().email().optional(),
 });
 
-const parsed = serverSchema.safeParse(process.env);
+// Treat empty-string env vars (common in .env files) as unset, so optional
+// fields with format rules (email/url) don't fail on a blank value.
+const cleanedEnv = Object.fromEntries(
+  Object.entries(process.env).map(([k, v]) => [k, v === "" ? undefined : v]),
+);
+
+const parsed = serverSchema.safeParse(cleanedEnv);
 
 if (!parsed.success) {
   const issues = parsed.error.issues
