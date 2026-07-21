@@ -13,11 +13,12 @@ import {
   TRANSMISSIONS,
 } from "@/types/enums";
 import { label } from "@/lib/format";
-import { minorToMajor, toMinor } from "@/lib/money";
+import { formatMoney, minorToMajor, money, toMinor } from "@/lib/money";
 import type { Currency } from "@/types/enums";
 import type { Make, Model } from "@/repositories/catalog";
+import type { ListingPackage } from "@/repositories/packages";
 import { saveListingDraft, modelsForMake } from "./actions";
-import type { ListingInput } from "./schema";
+import { REQUIRED_TO_SUBMIT, type ListingInput } from "./schema";
 
 /*
   Private-seller listing wizard (spec §12). Mobile-friendly multi-step form that
@@ -28,6 +29,16 @@ import type { ListingInput } from "./schema";
 type Values = Record<string, string | number | boolean | undefined>;
 
 const STEPS = ["Vehicle", "Price & usage", "Specs", "History", "Description", "Review"] as const;
+
+const REQUIRED_LABELS: Record<string, string> = {
+  makeId: "make",
+  modelId: "model",
+  year: "year",
+  priceMinor: "price",
+  currency: "currency",
+  mileage: "mileage",
+  city: "city",
+};
 
 const field =
   "w-full rounded-tag border border-line bg-surface px-3 py-2.5 text-sm text-ink outline-none focus-visible:border-petrol";
@@ -63,11 +74,13 @@ export function ListingWizard({
   initial,
   makes,
   initialModels = [],
+  listingPackage,
 }: {
   listingId?: string;
   initial?: ListingInput;
   makes: Make[];
   initialModels?: Model[];
+  listingPackage?: ListingPackage | null;
 }) {
   const router = useRouter();
   const [step, setStep] = useState(0);
@@ -95,15 +108,20 @@ export function ListingWizard({
     setModels(await modelsForMake(makeId));
   }
 
-  function persist(next: number | "finish") {
-    setError(null);
-    setFieldErrors({});
-    // Convert the major-unit price the seller typed into integer minor units.
+  // Convert the major-unit price the seller typed into integer minor units.
+  function buildPayload(): Values {
     const { priceMajor, ...rest } = values;
     const payload: Values = { ...rest };
     if (priceMajor !== undefined && priceMajor !== "") {
       payload.priceMinor = toMinor(Number(priceMajor), (values.currency as Currency) ?? "USD");
     }
+    return payload;
+  }
+
+  function persist(next: number | "finish") {
+    setError(null);
+    setFieldErrors({});
+    const payload = buildPayload();
     startTransition(async () => {
       const result = await saveListingDraft(id, payload);
       if (!result.ok) {
@@ -120,6 +138,42 @@ export function ListingWizard({
       }
     });
   }
+
+  // Save, then create a checkout session and hand off to the (mock) provider.
+  function startCheckout() {
+    setError(null);
+    setFieldErrors({});
+    startTransition(async () => {
+      const result = await saveListingDraft(id, buildPayload());
+      if (!result.ok) {
+        setError(result.error ?? null);
+        setFieldErrors(result.fieldErrors ?? {});
+        return;
+      }
+      const vehicleId = result.id ?? id;
+      if (!vehicleId) {
+        setError("Save your listing before paying.");
+        return;
+      }
+      const res = await fetch("/api/payments/checkout", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ vehicleId }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setError(data.error ?? "Could not start checkout.");
+        return;
+      }
+      window.location.href = data.checkoutUrl;
+    });
+  }
+
+  // Which required fields are still missing (client-side gate for the pay button).
+  const missingRequired = REQUIRED_TO_SUBMIT.filter((k) => {
+    const v = k === "priceMinor" ? values.priceMajor : values[k];
+    return v === undefined || v === null || v === "";
+  });
 
   const title = [values.year, makes.find((m) => m.id === values.makeId)?.name]
     .filter(Boolean)
@@ -405,25 +459,62 @@ export function ListingWizard({
           </div>
         )}
 
-        {/* Step 6 — Review */}
+        {/* Step 6 — Review & payment */}
         {step === 5 && (
-          <div className="space-y-4">
-            <h2 className="font-display text-xl font-semibold text-ink">
-              {title || "Your listing"}
-            </h2>
-            <p className="text-sm text-steel">
-              Your draft is saved. Next you&apos;ll add photos and pay the listing
-              fee — those steps are being added now. You can keep editing any details
-              until then.
+          <div className="space-y-5">
+            <div>
+              <h2 className="font-display text-xl font-semibold text-ink">
+                {title || "Your listing"}
+              </h2>
+              <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-2 font-data text-sm">
+                <Row k="Price" v={values.priceMajor ? `${values.priceMajor} ${values.currency}` : "—"} />
+                <Row k="Mileage" v={values.mileage ? `${values.mileage} ${values.mileageUnit}` : "—"} />
+                <Row k="Transmission" v={values.transmission ? label(String(values.transmission)) : "—"} />
+                <Row k="Fuel" v={values.fuelType ? label(String(values.fuelType)) : "—"} />
+                <Row k="City" v={(values.city as string) || "—"} />
+                <Row k="Condition" v={values.condition ? label(String(values.condition)) : "—"} />
+              </dl>
+            </div>
+
+            <p className="rounded-tag bg-petrol-tint px-3 py-2 text-xs text-petrol-ink">
+              Photo uploads are being added next. For now you can publish with the
+              details above; add photos to your listing shortly after.
             </p>
-            <dl className="grid grid-cols-2 gap-x-4 gap-y-2 font-data text-sm">
-              <Row k="Price" v={values.priceMajor ? `${values.priceMajor} ${values.currency}` : "—"} />
-              <Row k="Mileage" v={values.mileage ? `${values.mileage} ${values.mileageUnit}` : "—"} />
-              <Row k="Transmission" v={values.transmission ? label(String(values.transmission)) : "—"} />
-              <Row k="Fuel" v={values.fuelType ? label(String(values.fuelType)) : "—"} />
-              <Row k="City" v={(values.city as string) || "—"} />
-              <Row k="Condition" v={values.condition ? label(String(values.condition)) : "—"} />
-            </dl>
+
+            {listingPackage && (
+              <div className="rounded-card border border-line bg-paper p-4">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <p className="eyebrow">{listingPackage.name}</p>
+                    <p className="font-data text-2xl font-semibold text-amber-ink">
+                      {formatMoney(money(listingPackage.priceMinor, listingPackage.currency))}
+                    </p>
+                  </div>
+                  <p className="text-right font-data text-xs text-steel">
+                    {listingPackage.durationDays} days<br />
+                    up to {listingPackage.imageLimit} photos
+                  </p>
+                </div>
+              </div>
+            )}
+
+            {missingRequired.length > 0 ? (
+              <p className="rounded-tag bg-amber/15 px-3 py-2 text-sm text-amber-ink">
+                Add {missingRequired.map((m) => REQUIRED_LABELS[m]).join(", ")} before
+                paying. You can still save a draft.
+              </p>
+            ) : (
+              <button
+                type="button"
+                onClick={startCheckout}
+                disabled={pending}
+                className="w-full rounded-tag bg-amber px-5 py-3 font-data text-sm font-semibold text-amber-ink transition-colors hover:bg-orange-strong disabled:opacity-50"
+              >
+                {pending
+                  ? "Starting checkout…"
+                  : `Pay ${listingPackage ? formatMoney(money(listingPackage.priceMinor, listingPackage.currency)) : ""} & submit for review`}
+              </button>
+            )}
           </div>
         )}
 

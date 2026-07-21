@@ -1,6 +1,7 @@
 import { notFound, redirect } from "next/navigation";
 import { getCurrentProfile } from "@/lib/permissions";
 import { listMakes, listModels } from "@/repositories/catalog";
+import { listActivePackages } from "@/repositories/packages";
 import { getOwnListingInput, EDITABLE_STATUSES } from "@/repositories/seller-listings";
 import { ListingWizard } from "@/features/vehicles/listing-wizard";
 
@@ -23,9 +24,10 @@ export default async function EditListingPage({
     redirect("/dashboard/seller/listings");
   }
 
-  const [makes, initialModels] = await Promise.all([
+  const [makes, initialModels, packages] = await Promise.all([
     listMakes(),
     listing.makeId ? listModels(listing.makeId) : Promise.resolve([]),
+    listActivePackages("private"),
   ]);
 
   return (
@@ -36,6 +38,7 @@ export default async function EditListingPage({
         initial={listing}
         makes={makes}
         initialModels={initialModels}
+        listingPackage={packages[0] ?? null}
       />
     </div>
   );

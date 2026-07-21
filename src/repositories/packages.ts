@@ -30,6 +30,32 @@ const FIXTURE_PACKAGES: ListingPackage[] = [
   },
 ];
 
+export async function getPackageById(id: string): Promise<ListingPackage | null> {
+  const supabase = await createServerSupabase();
+  if (!supabase) return FIXTURE_PACKAGES.find((p) => p.id === id) ?? null;
+  const { data, error } = await supabase
+    .from("listing_packages")
+    .select(
+      "id, name, slug, description, seller_type, price_minor, currency, duration_days, image_limit, includes_featured_placement",
+    )
+    .eq("id", id)
+    .maybeSingle();
+  if (error) throw new Error(`Failed to load package: ${error.message}`);
+  if (!data) return null;
+  return {
+    id: data.id,
+    name: data.name,
+    slug: data.slug,
+    description: data.description,
+    sellerType: data.seller_type,
+    priceMinor: Number(data.price_minor),
+    currency: data.currency,
+    durationDays: data.duration_days,
+    imageLimit: data.image_limit,
+    includesFeaturedPlacement: data.includes_featured_placement,
+  };
+}
+
 export async function listActivePackages(
   sellerType: SellerType = "private",
 ): Promise<ListingPackage[]> {
