@@ -32,6 +32,12 @@ export function toMinor(amountMajor: number, currency: Currency): number {
   return Math.round(amountMajor * 10 ** fractionDigits);
 }
 
+/** Convert minor units (500) back to major units (5) for display in inputs. */
+export function minorToMajor(amountMinor: number, currency: Currency): number {
+  const { fractionDigits } = CURRENCY_META[currency];
+  return amountMinor / 10 ** fractionDigits;
+}
+
 /** Format money for display, e.g. { 3700000, USD } → "$37,000". */
 export function formatMoney(input: Money): string {
   const meta = CURRENCY_META[input.currency];
