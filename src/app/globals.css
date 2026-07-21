@@ -1,26 +1,56 @@
 @import "tailwindcss";
 
 /*
-  Sayarat — Instrument / Spec-sheet design system.
-  Metaphor: the vehicle registration / spec tag. Trust through precise data.
+  Sayarat — Deep Navy + Electric Blue + Orange.
+  Roles: navy = strong/dark surfaces (hero, footer, dark buttons, image fields);
+  electric blue = primary brand + interactive (links, search, focus, verified);
+  orange = selling / featured / high-priority actions only.
+  Token names are role-based, so components inherit the palette unchanged.
 */
 
 @theme {
-  /* Color */
-  --color-ink: #14181b; /* warm asphalt near-black */
-  --color-ink-soft: #2b3238;
-  --color-paper: #f6f5f2; /* off-white surface */
-  --color-surface: #ffffff; /* raised cards */
-  --color-petrol: #0e5c4a; /* deep teal-green primary */
-  --color-petrol-tint: #e4efe9; /* petrol wash for pending/badges */
-  --color-petrol-ink: #0a4638;
-  --color-amber: #e8a317; /* signal — price + primary CTA only */
-  --color-amber-ink: #7a5406;
-  --color-steel: #6b7580; /* structural gray */
-  --color-steel-soft: #99a0a8;
-  --color-line: #e3e1db; /* hairline borders */
-  --color-danger: #b3391f;
-  --color-danger-tint: #f7e6e1;
+  /* Navy — strong/dark surfaces & premium automotive areas */
+  --color-navy: #071a2b; /* navy-950 */
+  --color-navy-900: #0b263f;
+  --color-navy-800: #0b3b63;
+  --color-navy-700: #07518a;
+  --color-navy-border: #4a6073;
+
+  /* Ink / text */
+  --color-ink: #17212b; /* primary text */
+  --color-ink-soft: #4f5c68; /* secondary-dark / spec text */
+
+  /* Surfaces */
+  --color-paper: #f6f7f8; /* page background */
+  --color-surface: #ffffff; /* cards / inputs */
+
+  /* Electric blue — primary brand + interactive (the "petrol" role) */
+  --color-petrol: #0066ff; /* blue-600: primary / brand / interactive */
+  --color-petrol-ink: #0055d6; /* blue-700: hover / active */
+  --color-petrol-tint: #e6f0ff; /* blue-100: verified badge / soft wash */
+  --color-blue-bright: #00a8ff; /* blue-400: highlights, icons on dark */
+  --color-blue-soft: #a9c9ff; /* blue-200: soft borders */
+
+  /* Orange — selling / featured / high-priority (the "amber" role) */
+  --color-amber: #ff8a00; /* orange-500: sell CTA / signal */
+  --color-amber-ink: #071a2b; /* navy text on orange + price text */
+  --color-orange-strong: #e87800; /* hover */
+  --color-orange-tint: #fff0dc; /* featured badge bg */
+  --color-orange-text: #a95300; /* featured badge text */
+  --color-orange-bright: #ffad42;
+
+  /* Neutrals */
+  --color-steel: #6d7986; /* secondary text / labels */
+  --color-steel-soft: #87939f; /* muted text */
+  --color-muted-dark: #b9c5cf; /* secondary text on navy */
+  --color-line: #dce2e8; /* light borders */
+  --color-line-medium: #cbd3da;
+
+  /* Status */
+  --color-danger: #d92d20;
+  --color-danger-tint: #feeceb;
+  --color-success: #159b68;
+  --color-success-tint: #e7f7f0;
 
   /* Typography */
   --font-display: var(--font-display), "Arial Narrow", sans-serif;

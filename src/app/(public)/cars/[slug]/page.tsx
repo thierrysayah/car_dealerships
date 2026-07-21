@@ -201,7 +201,7 @@ export default async function VehicleDetailPage({
             </div>
 
             {vehicle.status === "sold" ? (
-              <p className="rounded-tag bg-ink px-4 py-3 text-center font-data text-sm text-paper">
+              <p className="rounded-tag bg-navy px-4 py-3 text-center font-data text-sm text-paper">
                 This car has been sold.
               </p>
             ) : (

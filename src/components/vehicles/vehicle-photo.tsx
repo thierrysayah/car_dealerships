@@ -9,13 +9,13 @@ import { cn } from "@/lib/utils";
   a numbered registration tag over a petrol field, not a generic grey box.
 */
 
-const FIELD = ["#0e5c4a", "#0a4638"];
+const FIELD = ["#0b3b63", "#07518a"];
 
 function PlaceholderPanel({ vehicle, className }: { vehicle: Vehicle; className?: string }) {
   const tag = vehicle.listingReference;
   return (
     <div
-      className={cn("relative overflow-hidden bg-petrol", className)}
+      className={cn("relative overflow-hidden bg-navy-800", className)}
       aria-hidden
       style={{
         backgroundImage: `linear-gradient(135deg, ${FIELD[0]} 0%, ${FIELD[1]} 100%)`,

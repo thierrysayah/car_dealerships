@@ -51,7 +51,7 @@ const STATUS_STYLES: Record<
   changes_requested: { label: "Changes requested", className: "bg-amber/15 text-amber-ink" },
   active: { label: "Active", className: "bg-petrol-tint text-petrol-ink" },
   reserved: { label: "Reserved", className: "bg-amber/20 text-amber-ink" },
-  sold: { label: "Sold", className: "bg-ink text-paper" },
+  sold: { label: "Sold", className: "bg-navy text-paper" },
   expired: { label: "Expired", className: "bg-line text-steel" },
   rejected: { label: "Rejected", className: "bg-danger-tint text-danger" },
   suspended: { label: "Suspended", className: "bg-danger-tint text-danger" },

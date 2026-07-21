@@ -44,7 +44,7 @@ export default async function DealerPage({
   return (
     <div>
       {/* Cover / header */}
-      <div className="relative bg-ink text-paper">
+      <div className="relative bg-navy text-paper">
         <div
           className="absolute inset-0 opacity-[0.15]"
           aria-hidden
@@ -91,7 +91,7 @@ export default async function DealerPage({
                     href={dealer.websiteUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="flex items-center gap-1.5 hover:text-amber"
+                    className="flex items-center gap-1.5 hover:text-blue-bright"
                   >
                     <Globe className="h-3.5 w-3.5" aria-hidden />
                     Website

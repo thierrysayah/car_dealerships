@@ -29,8 +29,14 @@ export default async function HomePage() {
 
   return (
     <>
-      {/* Hero — trust thesis over an instrument-panel field. */}
-      <section className="relative overflow-hidden bg-ink text-paper">
+      {/* Hero — trust thesis over a deep-navy instrument-panel field. */}
+      <section
+        className="relative overflow-hidden bg-navy text-paper"
+        style={{
+          backgroundImage:
+            "radial-gradient(circle at 75% 30%, rgba(0, 102, 255, 0.18) 0%, transparent 42%)",
+        }}
+      >
         <div
           className="absolute inset-0 opacity-[0.15]"
           aria-hidden
@@ -61,7 +67,7 @@ export default async function HomePage() {
               <Link
                 key={q.href}
                 href={q.href}
-                className="rounded-tag border border-paper/20 bg-paper/5 px-3 py-1.5 font-data text-xs text-paper/90 transition-colors hover:border-amber hover:text-amber"
+                className="rounded-tag border border-paper/20 bg-paper/5 px-3 py-1.5 font-data text-xs text-paper/90 transition-colors hover:border-blue-bright hover:text-blue-bright"
               >
                 {q.label}
               </Link>
@@ -70,7 +76,7 @@ export default async function HomePage() {
 
           <dl className="mt-10 flex flex-wrap gap-x-10 gap-y-3 font-data text-sm text-paper/70">
             <div className="flex items-center gap-2">
-              <ShieldCheck className="h-4 w-4 text-amber" aria-hidden />
+              <ShieldCheck className="h-4 w-4 text-blue-bright" aria-hidden />
               Verified dealers
             </div>
             <div className="flex items-center gap-2">
@@ -78,7 +84,7 @@ export default async function HomePage() {
               Reviewed listings
             </div>
             <div className="flex items-center gap-2">
-              <MessageCircle className="h-4 w-4 text-amber" aria-hidden />
+              <MessageCircle className="h-4 w-4 text-blue-bright" aria-hidden />
               Contact by WhatsApp
             </div>
           </dl>
