@@ -29,6 +29,7 @@ const idLike = z
 export const listingInputSchema = z.object({
   makeId: idLike.optional(),
   modelId: idLike.optional(),
+  branchId: idLike.optional(), // dealer listings only
   trim: optionalString(80),
   year: z.coerce.number().int().min(1950).max(2100).optional(),
 

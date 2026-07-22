@@ -1,13 +1,13 @@
-import { requireUser, AuthorizationError } from "@/lib/permissions";
+import { requireUser, AuthorizationError, assertDealerMembership } from "@/lib/permissions";
 import { createServerSupabase } from "@/lib/supabase/server";
 import { getImageStorage } from "@/lib/images";
 import { EDITABLE_STATUSES } from "@/repositories/seller-listings";
 import { DEFAULT_IMAGE_LIMIT, type VehicleImageRecord } from "./image-types";
 
 /*
-  Vehicle-image management for private sellers. Ownership + editable-state are
-  verified as the signed-in user (RLS also enforces); the actual bytes go to the
-  configured ImageStorage. The image limit is enforced server-side.
+  Vehicle-image management for private sellers AND dealer members. Ownership +
+  editable-state are verified as the signed-in user (RLS also enforces); the bytes
+  go to the configured ImageStorage. The image limit is enforced server-side.
 */
 
 export { DEFAULT_IMAGE_LIMIT };
@@ -28,14 +28,22 @@ function mapImage(r: any): VehicleImageRecord {
 async function assertOwnedEditable(vehicleId: string, profileId: string) {
   const supabase = await createServerSupabase();
   if (!supabase) throw new Error("Not configured.");
-  const { data: vehicle } = await supabase
+  const { data: v } = await supabase
     .from("vehicles")
-    .select("id, status")
+    .select("id, status, seller_type, seller_profile_id, dealer_id")
     .eq("id", vehicleId)
-    .eq("seller_profile_id", profileId)
     .maybeSingle();
-  if (!vehicle) throw new AuthorizationError("Listing not found.");
-  if (!EDITABLE_STATUSES.includes(vehicle.status)) {
+  if (!v) throw new AuthorizationError("Listing not found.");
+
+  // Private listing: owner only. Dealer listing: an editor+ member of that dealer.
+  if (v.seller_type === "private") {
+    if (v.seller_profile_id !== profileId) throw new AuthorizationError();
+  } else {
+    if (!v.dealer_id) throw new AuthorizationError();
+    await assertDealerMembership(v.dealer_id, "editor");
+  }
+
+  if (!EDITABLE_STATUSES.includes(v.status)) {
     throw new AuthorizationError("This listing can no longer be edited.");
   }
   return supabase;
