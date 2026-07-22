@@ -18,6 +18,8 @@ import type { Currency } from "@/types/enums";
 import type { Make, Model } from "@/repositories/catalog";
 import type { ListingPackage } from "@/repositories/packages";
 import { saveListingDraft, modelsForMake } from "./actions";
+import { PhotoUploader } from "./photo-uploader";
+import type { VehicleImageRecord } from "./image-types";
 import { REQUIRED_TO_SUBMIT, type ListingInput } from "./schema";
 
 /*
@@ -28,7 +30,7 @@ import { REQUIRED_TO_SUBMIT, type ListingInput } from "./schema";
 
 type Values = Record<string, string | number | boolean | undefined>;
 
-const STEPS = ["Vehicle", "Price & usage", "Specs", "History", "Description", "Review"] as const;
+const STEPS = ["Vehicle", "Price & usage", "Specs", "History", "Description", "Photos", "Review"] as const;
 
 const REQUIRED_LABELS: Record<string, string> = {
   makeId: "make",
@@ -75,12 +77,14 @@ export function ListingWizard({
   makes,
   initialModels = [],
   listingPackage,
+  initialImages = [],
 }: {
   listingId?: string;
   initial?: ListingInput;
   makes: Make[];
   initialModels?: Model[];
   listingPackage?: ListingPackage | null;
+  initialImages?: VehicleImageRecord[];
 }) {
   const router = useRouter();
   const [step, setStep] = useState(0);
@@ -459,8 +463,22 @@ export function ListingWizard({
           </div>
         )}
 
-        {/* Step 6 — Review & payment */}
+        {/* Step 6 — Photos */}
         {step === 5 && (
+          <div>
+            {id ? (
+              <PhotoUploader vehicleId={id} initialImages={initialImages} />
+            ) : (
+              <p className="rounded-tag bg-amber/15 px-3 py-2 text-sm text-amber-ink">
+                Add the vehicle details on the earlier steps first — then you can
+                upload photos.
+              </p>
+            )}
+          </div>
+        )}
+
+        {/* Step 7 — Review & payment */}
+        {step === 6 && (
           <div className="space-y-5">
             <div>
               <h2 className="font-display text-xl font-semibold text-ink">
@@ -475,11 +493,6 @@ export function ListingWizard({
                 <Row k="Condition" v={values.condition ? label(String(values.condition)) : "—"} />
               </dl>
             </div>
-
-            <p className="rounded-tag bg-petrol-tint px-3 py-2 text-xs text-petrol-ink">
-              Photo uploads are being added next. For now you can publish with the
-              details above; add photos to your listing shortly after.
-            </p>
 
             {listingPackage && (
               <div className="rounded-card border border-line bg-paper p-4">

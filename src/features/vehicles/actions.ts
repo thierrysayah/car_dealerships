@@ -7,6 +7,7 @@ import {
   createDraftListing,
   updateDraftListing,
 } from "@/repositories/seller-listings";
+import { setPrimaryImage, deleteVehicleImage, reorderImages } from "./image-service";
 import { listingInputSchema } from "./schema";
 
 /*
@@ -69,4 +70,48 @@ export async function saveListingDraft(
 export async function modelsForMake(makeId: string): Promise<Model[]> {
   if (!makeId) return [];
   return listModels(makeId);
+}
+
+export interface ImageActionResult {
+  ok: boolean;
+  error?: string;
+}
+
+export async function setPrimaryImageAction(
+  vehicleId: string,
+  imageId: string,
+): Promise<ImageActionResult> {
+  try {
+    await setPrimaryImage(vehicleId, imageId);
+    revalidatePath("/dashboard/seller/listings");
+    return { ok: true };
+  } catch (e) {
+    return { ok: false, error: e instanceof Error ? e.message : "Failed." };
+  }
+}
+
+export async function deleteImageAction(
+  vehicleId: string,
+  imageId: string,
+): Promise<ImageActionResult> {
+  try {
+    await deleteVehicleImage(vehicleId, imageId);
+    revalidatePath("/dashboard/seller/listings");
+    return { ok: true };
+  } catch (e) {
+    return { ok: false, error: e instanceof Error ? e.message : "Failed." };
+  }
+}
+
+export async function reorderImagesAction(
+  vehicleId: string,
+  orderedIds: string[],
+): Promise<ImageActionResult> {
+  try {
+    await reorderImages(vehicleId, orderedIds);
+    revalidatePath("/dashboard/seller/listings");
+    return { ok: true };
+  } catch (e) {
+    return { ok: false, error: e instanceof Error ? e.message : "Failed." };
+  }
 }
