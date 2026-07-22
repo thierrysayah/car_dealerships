@@ -6,6 +6,8 @@ import { listDealers } from "@/repositories/dealers";
 import { VehicleCard } from "@/components/vehicles/vehicle-card";
 import { DealerCard } from "@/components/dealers/dealer-card";
 import { SearchBar } from "@/components/marketplace/search-bar";
+import { HeroWireframe } from "@/components/hero-wireframe";
+import { HERO_WIREFRAMES } from "@/lib/wireframes";
 
 const QUICK = [
   { label: "SUV", href: "/cars?bodyType=suv" },
@@ -37,15 +39,8 @@ export default async function HomePage() {
             "radial-gradient(circle at 75% 30%, rgba(0, 102, 255, 0.18) 0%, transparent 42%)",
         }}
       >
-        <div
-          className="absolute inset-0 opacity-[0.15]"
-          aria-hidden
-          style={{
-            backgroundImage:
-              "linear-gradient(var(--color-petrol) 1px, transparent 1px), linear-gradient(90deg, var(--color-petrol) 1px, transparent 1px)",
-            backgroundSize: "28px 28px",
-          }}
-        />
+        {/* Blueprint car wireframes — crossfades through the pool (see lib/wireframes). */}
+        <HeroWireframe images={HERO_WIREFRAMES} />
         <div className="relative mx-auto max-w-6xl px-4 py-16 sm:py-20">
           <p className="eyebrow text-amber">Used cars · Lebanon</p>
           <h1 className="mt-3 max-w-3xl font-display text-5xl font-bold leading-[0.95] tracking-tight sm:text-7xl">

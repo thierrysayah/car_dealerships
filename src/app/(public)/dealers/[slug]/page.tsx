@@ -6,6 +6,8 @@ import { getVehiclesForDealer } from "@/repositories/vehicles";
 import { VehicleCard } from "@/components/vehicles/vehicle-card";
 import { VerifiedBadge } from "@/components/ui/badges";
 import { ShareButton } from "@/components/vehicles/share-button";
+import { CarWireframe } from "@/components/car-wireframe";
+import { pickWireframe } from "@/lib/wireframes";
 import { EmptyState } from "@/components/ui/states";
 import { isPubliclyListable } from "@/services/marketplace-query";
 import { telHref } from "@/lib/whatsapp";
@@ -44,14 +46,13 @@ export default async function DealerPage({
   return (
     <div>
       {/* Cover / header */}
-      <div className="relative bg-navy text-paper">
-        <div
-          className="absolute inset-0 opacity-[0.15]"
-          aria-hidden
+      <div className="relative overflow-hidden bg-navy text-paper">
+        <CarWireframe
+          src={pickWireframe(dealer.slug)}
+          className="absolute -right-12 top-1/2 hidden h-[150%] w-1/2 max-w-xl -translate-y-1/2 object-contain opacity-25 md:block"
           style={{
-            backgroundImage:
-              "linear-gradient(var(--color-petrol) 1px, transparent 1px), linear-gradient(90deg, var(--color-petrol) 1px, transparent 1px)",
-            backgroundSize: "26px 26px",
+            WebkitMaskImage: "linear-gradient(to right, transparent 0%, #000 45%)",
+            maskImage: "linear-gradient(to right, transparent 0%, #000 45%)",
           }}
         />
         <div className="relative mx-auto max-w-6xl px-4 py-10">
