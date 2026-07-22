@@ -533,7 +533,10 @@ export function ListingWizard({
 
         {(error || Object.keys(fieldErrors).length > 0) && (
           <p className="mt-4 rounded-tag bg-danger-tint px-3 py-2 text-sm text-danger">
-            {error ?? "Please check the highlighted fields."}
+            {error ??
+              `Please check: ${Object.keys(fieldErrors)
+                .map((k) => REQUIRED_LABELS[k] ?? k)
+                .join(", ")}.`}
           </p>
         )}
 

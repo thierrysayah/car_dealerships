@@ -19,9 +19,16 @@ import {
 const optionalString = (max: number) =>
   z.string().trim().max(max).optional().or(z.literal("").transform(() => undefined));
 
+// Lenient UUID-shape check (accepts any hex UUID form, incl. seeded catalog ids
+// whose version nibble isn't RFC-strict). Referential integrity is enforced by the
+// database foreign keys, so a strict RFC check here only causes false rejections.
+const idLike = z
+  .string()
+  .regex(/^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$/, "Invalid selection");
+
 export const listingInputSchema = z.object({
-  makeId: z.string().uuid().optional(),
-  modelId: z.string().uuid().optional(),
+  makeId: idLike.optional(),
+  modelId: idLike.optional(),
   trim: optionalString(80),
   year: z.coerce.number().int().min(1950).max(2100).optional(),
 

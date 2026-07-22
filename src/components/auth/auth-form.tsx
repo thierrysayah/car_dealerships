@@ -32,12 +32,18 @@ export function AuthForm({ mode }: { mode: Mode }) {
     setStatus({ kind: "loading" });
 
     if (mode === "register") {
-      const { error } = await supabase.auth.signUp({
+      const { data, error } = await supabase.auth.signUp({
         email,
         password,
         options: { emailRedirectTo: `${location.origin}/auth/callback?next=${next}` },
       });
       if (error) return setStatus({ kind: "error", message: error.message });
+      // When email confirmation is disabled, sign-up returns a session — go straight in.
+      if (data.session) {
+        router.push(next !== "/" ? next : "/dashboard/seller");
+        router.refresh();
+        return;
+      }
       return setStatus({
         kind: "info",
         message: "Check your email to confirm your account.",

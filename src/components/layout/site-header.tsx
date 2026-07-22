@@ -1,5 +1,8 @@
 import Link from "next/link";
 import { Plus } from "lucide-react";
+import { getCurrentProfile } from "@/lib/permissions";
+import { dashboardPathForRole } from "@/features/auth/redirect";
+import { signOutAction } from "@/features/auth/actions";
 
 const NAV = [
   { href: "/cars", label: "Browse cars" },
@@ -7,7 +10,9 @@ const NAV = [
   { href: "/how-it-works", label: "How it works" },
 ];
 
-export function SiteHeader() {
+export async function SiteHeader() {
+  const user = await getCurrentProfile();
+
   return (
     <header className="sticky top-0 z-40 border-b border-line bg-surface/90 backdrop-blur">
       <div className="mx-auto flex h-16 max-w-6xl items-center gap-6 px-4">
@@ -36,12 +41,31 @@ export function SiteHeader() {
         </nav>
 
         <div className="ml-auto flex items-center gap-2">
-          <Link
-            href="/login"
-            className="hidden rounded-tag px-3 py-2 text-sm font-medium text-ink-soft transition-colors hover:text-petrol sm:inline"
-          >
-            Sign in
-          </Link>
+          {user ? (
+            <>
+              <Link
+                href={dashboardPathForRole(user.platformRole)}
+                className="hidden rounded-tag px-3 py-2 text-sm font-medium text-ink-soft transition-colors hover:text-petrol sm:inline"
+              >
+                Dashboard
+              </Link>
+              <form action={signOutAction} className="hidden sm:block">
+                <button
+                  type="submit"
+                  className="rounded-tag px-3 py-2 text-sm font-medium text-ink-soft transition-colors hover:text-petrol"
+                >
+                  Sign out
+                </button>
+              </form>
+            </>
+          ) : (
+            <Link
+              href="/login"
+              className="hidden rounded-tag px-3 py-2 text-sm font-medium text-ink-soft transition-colors hover:text-petrol sm:inline"
+            >
+              Sign in
+            </Link>
+          )}
           <Link
             href="/sell-my-car"
             className="inline-flex items-center gap-1.5 rounded-tag bg-amber px-3.5 py-2 font-data text-sm font-semibold text-ink transition-colors hover:brightness-95"
