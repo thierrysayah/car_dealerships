@@ -42,14 +42,28 @@ function mapDealer(row: any, activeListingCount: number): Dealer {
 const DEALER_COLUMNS =
   "id, name, slug, legal_name, description, logo_url, cover_image_url, phone, whatsapp_number, email, website_url, city, address, subscription_plan, verification_status, listing_publication_policy, is_featured, status, branches:branches(id, name, phone, whatsapp_number, city, address, is_primary)";
 
-export async function listDealers(): Promise<Dealer[]> {
+export async function listDealers(query?: string): Promise<Dealer[]> {
+  const q = query?.trim();
   const supabase = await createServerSupabase();
-  if (!supabase) return DEALERS;
+  if (!supabase) {
+    if (!q) return DEALERS;
+    const needle = q.toLowerCase();
+    return DEALERS.filter(
+      (d) =>
+        d.name.toLowerCase().includes(needle) ||
+        (d.city ?? "").toLowerCase().includes(needle),
+    );
+  }
 
-  const { data, error } = await supabase
+  let builder = supabase
     .from("dealers")
     .select(DEALER_COLUMNS)
-    .eq("status", "active")
+    .eq("status", "active");
+  if (q) {
+    // Match on dealership name or city.
+    builder = builder.or(`name.ilike.%${q}%,city.ilike.%${q}%`);
+  }
+  const { data, error } = await builder
     .order("is_featured", { ascending: false })
     .order("name");
   if (error) throw new Error(`Failed to load dealers: ${error.message}`);
