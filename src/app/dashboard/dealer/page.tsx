@@ -62,6 +62,26 @@ export default async function DealerOverviewPage() {
         </div>
       </section>
 
+      {/* Top listings by views */}
+      {glimpse.topByViews.length > 0 && (
+        <section>
+          <p className="eyebrow mb-3">Top listings by views · 30 days</p>
+          <div className="divide-y divide-line rounded-card border border-line bg-surface">
+            {glimpse.topByViews.map((v, i) => (
+              <div key={v.vehicleId} className="flex items-center justify-between px-4 py-3">
+                <span className="flex items-center gap-3">
+                  <span className="font-data text-sm text-steel">{i + 1}</span>
+                  <span className="font-display text-sm font-semibold text-ink">{v.title}</span>
+                </span>
+                <span className="font-data text-sm text-steel">
+                  {v.views} view{v.views === 1 ? "" : "s"}
+                </span>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
+
       {/* Inventory */}
       <section>
         <p className="eyebrow mb-3">Inventory</p>

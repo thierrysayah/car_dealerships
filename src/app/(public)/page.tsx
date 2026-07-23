@@ -3,6 +3,7 @@ import Link from "next/link";
 import { ArrowRight, ShieldCheck, MessageCircle, FileCheck } from "lucide-react";
 import { searchVehicles } from "@/repositories/vehicles";
 import { listDealers } from "@/repositories/dealers";
+import { getPlatformStats } from "@/repositories/platform-stats";
 import { VehicleCard } from "@/components/vehicles/vehicle-card";
 import { DealerCard } from "@/components/dealers/dealer-card";
 import { SearchBar } from "@/components/marketplace/search-bar";
@@ -24,9 +25,10 @@ const SELL_STEPS = [
 ];
 
 export default async function HomePage() {
-  const [latest, dealers] = await Promise.all([
+  const [latest, dealers, stats] = await Promise.all([
     searchVehicles({}, "newest", 1, 8),
     listDealers(),
+    getPlatformStats(),
   ]);
 
   return (
@@ -55,6 +57,21 @@ export default async function HomePage() {
             <Suspense fallback={<div className="h-[46px] rounded-tag bg-paper/10" />}>
               <SearchBar />
             </Suspense>
+            {/* Platform stats — social proof under the search bar. */}
+            <div className="mt-3 flex flex-wrap gap-x-6 gap-y-1 font-data text-sm text-paper/70">
+              <span>
+                <span className="font-semibold text-paper">
+                  {stats.activeVehicles.toLocaleString()}
+                </span>{" "}
+                vehicles listed
+              </span>
+              <span>
+                <span className="font-semibold text-paper">
+                  {stats.totalPageViews.toLocaleString()}
+                </span>{" "}
+                page views
+              </span>
+            </div>
           </div>
 
           <div className="mt-4 flex flex-wrap gap-2">

@@ -21,6 +21,7 @@ export interface DealerGlimpse {
   enquiries: number;
   activeCount: number;
   inventoryValueMinor: number;
+  topByViews: { vehicleId: string; title: string; views: number }[];
 }
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
@@ -59,7 +60,37 @@ const distinct = (rows: any[], type: string) =>
 /* eslint-enable @typescript-eslint/no-explicit-any */
 
 export async function getDealerGlimpse(dealerId: string): Promise<DealerGlimpse> {
+  const supabase = await createServerSupabase();
   const { events, leads, active } = await fetchEvents(dealerId);
+
+  // Top listings by distinct viewers (top 3), with titles.
+  const per = new Map<string, Set<string>>();
+  for (const e of events.filter((x) => x.event_type === "vehicle_view" && x.vehicle_id)) {
+    if (!per.has(e.vehicle_id)) per.set(e.vehicle_id, new Set());
+    per.get(e.vehicle_id)!.add(e.session_hash);
+  }
+  const top = [...per.entries()]
+    .map(([vehicleId, set]) => ({ vehicleId, views: set.size }))
+    .sort((a, b) => b.views - a.views)
+    .slice(0, 3);
+
+  const titles = new Map<string, string>();
+  if (supabase && top.length) {
+    const { data } = await supabase
+      .from("vehicles")
+      .select("id, year, make:make_id(name), model:model_id(name)")
+      .in("id", top.map((t) => t.vehicleId));
+    type TitleRow = {
+      id: string;
+      year: number | null;
+      make: { name: string } | null;
+      model: { name: string } | null;
+    };
+    for (const v of (data ?? []) as unknown as TitleRow[]) {
+      titles.set(v.id, [v.year, v.make?.name, v.model?.name].filter(Boolean).join(" "));
+    }
+  }
+
   return {
     listingViews: distinct(events, "vehicle_view"),
     storefrontVisitors: distinct(events, "storefront_view"),
@@ -68,6 +99,7 @@ export async function getDealerGlimpse(dealerId: string): Promise<DealerGlimpse>
     enquiries: leads.length,
     activeCount: active.length,
     inventoryValueMinor: active.reduce((s, v) => s + Number(v.price_minor ?? 0), 0),
+    topByViews: top.map((t) => ({ ...t, title: titles.get(t.vehicleId) ?? "Listing" })),
   };
 }
 
