@@ -136,3 +136,51 @@ export async function publishDealerVehicle(dealerId: string, vehicleId: string) 
 export async function submitDealerVehicle(dealerId: string, vehicleId: string) {
   return runPublication(dealerId, vehicleId, "submit_for_review");
 }
+
+/** Mark a dealer's listing as sold. Removes it from public search; keeps it accessible by direct URL (spec §9). */
+export async function markDealerVehicleSold(
+  dealerId: string,
+  vehicleId: string,
+): Promise<DealerSaveResult> {
+  try {
+    await assertDealerMembership(dealerId, "editor");
+  } catch {
+    return { ok: false, error: "You don't have permission." };
+  }
+  const supabase = await createServerSupabase();
+  if (!supabase) return { ok: false, error: "Not configured." };
+
+  const { error } = await supabase
+    .from("vehicles")
+    .update({ status: "sold", sold_at: new Date().toISOString() })
+    .eq("id", vehicleId)
+    .eq("dealer_id", dealerId);
+  if (error) return { ok: false, error: error.message };
+
+  revalidatePath("/dashboard/dealer/inventory");
+  return { ok: true, id: vehicleId };
+}
+
+/** Soft-delete a dealer's listing (spec §6 — soft deletion where appropriate). */
+export async function removeDealerVehicle(
+  dealerId: string,
+  vehicleId: string,
+): Promise<DealerSaveResult> {
+  try {
+    await assertDealerMembership(dealerId, "editor");
+  } catch {
+    return { ok: false, error: "You don't have permission." };
+  }
+  const supabase = await createServerSupabase();
+  if (!supabase) return { ok: false, error: "Not configured." };
+
+  const { error } = await supabase
+    .from("vehicles")
+    .update({ status: "archived", deleted_at: new Date().toISOString() })
+    .eq("id", vehicleId)
+    .eq("dealer_id", dealerId);
+  if (error) return { ok: false, error: error.message };
+
+  revalidatePath("/dashboard/dealer/inventory");
+  return { ok: true, id: vehicleId };
+}

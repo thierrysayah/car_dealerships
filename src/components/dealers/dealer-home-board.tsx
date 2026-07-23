@@ -58,24 +58,8 @@ export function DealerHomeBoard({
   return (
     <section className="mx-auto max-w-6xl px-4 pt-10">
       <div className="rounded-card border border-line bg-surface p-6 sm:p-7">
-        <div className="flex flex-wrap items-start justify-between gap-4">
-          <div>
-            <p className="eyebrow">Your marketplace</p>
-            <div className="mt-3 flex flex-wrap items-end gap-x-12 gap-y-4">
-              <div>
-                <p className="font-data text-5xl font-semibold leading-none tracking-tight text-ink">
-                  {totalPageViews.toLocaleString()}
-                </p>
-                <p className="mt-1.5 text-sm text-steel">Page views</p>
-              </div>
-              <div>
-                <p className="font-data text-5xl font-semibold leading-none tracking-tight text-ink">
-                  {activeVehicles.toLocaleString()}
-                </p>
-                <p className="mt-1.5 text-sm text-steel">Vehicles listed</p>
-              </div>
-            </div>
-          </div>
+        <div className="mb-5 flex items-center justify-between gap-4">
+          <p className="eyebrow">Your marketplace</p>
           <Link
             href="/dashboard/dealer/analytics"
             className="inline-flex items-center gap-1.5 rounded-tag bg-petrol px-4 py-2.5 font-data text-sm font-semibold text-paper transition-colors hover:bg-petrol-ink"
@@ -84,11 +68,30 @@ export function DealerHomeBoard({
           </Link>
         </div>
 
-        <div className="mt-6">
-          <TrendLine data={viewsByDay} />
-          <p className="mt-1 font-data text-[11px] uppercase tracking-wider text-steel">
-            Page views · last 14 days
-          </p>
+        <div className="grid items-center gap-6 md:grid-cols-2">
+          {/* Trend line — left half */}
+          <div className="min-w-0">
+            <TrendLine data={viewsByDay} />
+            <p className="mt-2 font-data text-[11px] uppercase tracking-wider text-steel">
+              Page views · last 14 days
+            </p>
+          </div>
+
+          {/* Numbers — right half, side by side */}
+          <div className="grid grid-cols-2 gap-6 border-t border-line pt-4 md:border-l md:border-t-0 md:pl-8 md:pt-0">
+            <div>
+              <p className="font-data text-5xl font-semibold leading-none tracking-tight text-ink">
+                {totalPageViews.toLocaleString()}
+              </p>
+              <p className="mt-1.5 text-sm text-steel">Page views</p>
+            </div>
+            <div>
+              <p className="font-data text-5xl font-semibold leading-none tracking-tight text-ink">
+                {activeVehicles.toLocaleString()}
+              </p>
+              <p className="mt-1.5 text-sm text-steel">Vehicles listed</p>
+            </div>
+          </div>
         </div>
       </div>
     </section>

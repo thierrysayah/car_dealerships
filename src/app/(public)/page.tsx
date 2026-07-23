@@ -27,14 +27,16 @@ const SELL_STEPS = [
 ];
 
 export default async function HomePage() {
-  const [latest, dealers, stats, memberships] = await Promise.all([
-    searchVehicles({}, "newest", 1, 8),
-    listDealers(),
-    getPlatformStats(),
-    getMyDealerMemberships(),
-  ]);
+  const memberships = await getMyDealerMemberships();
   // Platform stats are a dealer-tier insight (dealers + staff who manage dealers).
   const isDealerTier = memberships.length > 0;
+  const [latest, dealers, stats] = await Promise.all([
+    // Dealers browse the marketplace to find private sellers to source from —
+    // so their "Latest listings" surfaces private cars only.
+    searchVehicles(isDealerTier ? { sellerType: "private" } : {}, "newest", 1, 8),
+    listDealers(),
+    getPlatformStats(),
+  ]);
 
   return (
     <>
@@ -102,15 +104,19 @@ export default async function HomePage() {
         />
       )}
 
-      {/* Latest listings */}
+      {/* Latest listings — private-only for dealers (sourcing view) */}
       <section className="mx-auto max-w-6xl px-4 py-12">
         <div className="flex items-end justify-between">
           <div>
-            <p className="eyebrow">Fresh on the market</p>
-            <h2 className="font-display text-3xl font-bold text-ink">Latest listings</h2>
+            <p className="eyebrow">
+              {isDealerTier ? "Sourcing" : "Fresh on the market"}
+            </p>
+            <h2 className="font-display text-3xl font-bold text-ink">
+              {isDealerTier ? "Latest private listings" : "Latest listings"}
+            </h2>
           </div>
           <Link
-            href="/cars"
+            href={isDealerTier ? "/cars?sellerType=private" : "/cars"}
             className="inline-flex items-center gap-1.5 font-data text-sm font-medium text-petrol hover:underline"
           >
             View all <ArrowRight className="h-4 w-4" aria-hidden />
