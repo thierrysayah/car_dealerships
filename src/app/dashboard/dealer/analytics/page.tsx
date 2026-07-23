@@ -1,7 +1,12 @@
 import Link from "next/link";
+import { Eye, Users, MessageCircle, Phone, Inbox, Wallet } from "lucide-react";
 import { getActiveDealerMembership } from "@/features/dealers/membership";
-import { getDealerAnalyticsDetail } from "@/repositories/dealer-analytics";
+import {
+  getDealerAnalyticsDetail,
+  getDealerGlimpse,
+} from "@/repositories/dealer-analytics";
 import { label } from "@/lib/format";
+import { formatMoney, money } from "@/lib/money";
 
 export const metadata = { title: "Analytics" };
 
@@ -30,25 +35,43 @@ function BarRow({ name, value, max }: { name: string; value: number; max: number
 export default async function DealerAnalyticsPage() {
   const membership = await getActiveDealerMembership();
   if (!membership) return null;
-  const d = await getDealerAnalyticsDetail(membership.dealerId);
+  const [d, glimpse] = await Promise.all([
+    getDealerAnalyticsDetail(membership.dealerId),
+    getDealerGlimpse(membership.dealerId),
+  ]);
 
   const maxDay = Math.max(1, ...d.viewsByDay.map((x) => x.visitors));
-  const empty =
-    d.viewsByDay.length === 0 && d.topByViews.length === 0 && d.channels.length === 0;
 
-  if (empty) {
-    return (
-      <div className="rounded-card border border-line bg-surface p-8 text-center">
-        <p className="text-sm text-steel">
-          No activity yet in the last 30 days. Once buyers view your listings and
-          storefront, their visits and enquiries show up here.
-        </p>
-      </div>
-    );
-  }
+  // Pulse tiles at the top of the analytics tab.
+  const pulse = [
+    { icon: Eye, name: "Listing views", value: glimpse.listingViews.toLocaleString() },
+    { icon: Users, name: "Storefront visitors", value: glimpse.storefrontVisitors.toLocaleString() },
+    { icon: MessageCircle, name: "WhatsApp clicks", value: glimpse.whatsappClicks.toLocaleString() },
+    { icon: Phone, name: "Phone calls", value: glimpse.phoneClicks.toLocaleString() },
+    { icon: Inbox, name: "Enquiries", value: glimpse.enquiries.toLocaleString() },
+    {
+      icon: Wallet,
+      name: "Active inventory value",
+      value: formatMoney(money(glimpse.inventoryValueMinor, "USD")),
+    },
+  ];
 
   return (
     <div className="space-y-5">
+      {/* Pulse — moved here from the overview. */}
+      <section>
+        <p className="eyebrow mb-3">Last 30 days</p>
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+          {pulse.map((p) => (
+            <div key={p.name} className="rounded-card border border-line bg-surface p-4">
+              <p.icon className="h-4 w-4 text-petrol" aria-hidden />
+              <p className="mt-2 font-data text-2xl font-semibold text-ink">{p.value}</p>
+              <p className="mt-0.5 text-xs text-steel">{p.name}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+
       <div className="grid gap-5 lg:grid-cols-2">
         <Panel title="Listing visitors · last 30 days">
           {d.viewsByDay.length === 0 ? (
