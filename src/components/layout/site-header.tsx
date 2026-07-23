@@ -3,6 +3,8 @@ import { Plus } from "lucide-react";
 import { getCurrentProfile } from "@/lib/permissions";
 import { dashboardPathForRole } from "@/features/auth/redirect";
 import { signOutAction } from "@/features/auth/actions";
+import { roleLabel, roleChipClass } from "@/lib/roles";
+import { cn } from "@/lib/utils";
 
 const NAV = [
   { href: "/cars", label: "Browse cars" },
@@ -41,6 +43,16 @@ export async function SiteHeader() {
         </nav>
 
         <div className="ml-auto flex items-center gap-2">
+          {/* Tier indicator — always visible so users know who they are. */}
+          <span
+            className={cn(
+              "hidden rounded-tag px-2 py-1 font-data text-[11px] font-medium sm:inline",
+              roleChipClass(user?.platformRole),
+            )}
+            title="Your account tier"
+          >
+            {roleLabel(user?.platformRole)}
+          </span>
           {user ? (
             <>
               <Link

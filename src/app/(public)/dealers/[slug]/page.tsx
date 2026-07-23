@@ -8,6 +8,7 @@ import { VerifiedBadge } from "@/components/ui/badges";
 import { ShareButton } from "@/components/vehicles/share-button";
 import { CarWireframe } from "@/components/car-wireframe";
 import { pickWireframe } from "@/lib/wireframes";
+import { ViewTracker } from "@/components/analytics/view-tracker";
 import { EmptyState } from "@/components/ui/states";
 import { isPubliclyListable } from "@/services/marketplace-query";
 import { telHref } from "@/lib/whatsapp";
@@ -45,6 +46,7 @@ export default async function DealerPage({
 
   return (
     <div>
+      <ViewTracker type="storefront_view" dealerId={dealer.id} source="storefront" />
       {/* Cover / header */}
       <div className="relative overflow-hidden bg-navy text-paper">
         <CarWireframe

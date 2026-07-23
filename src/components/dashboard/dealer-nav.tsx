@@ -7,6 +7,7 @@ import { cn } from "@/lib/utils";
 const ITEMS = [
   { href: "/dashboard/dealer", label: "Overview", exact: true },
   { href: "/dashboard/dealer/inventory", label: "Inventory", exact: false },
+  { href: "/dashboard/dealer/analytics", label: "Analytics", exact: false },
 ];
 
 export function DealerNav() {

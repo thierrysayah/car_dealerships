@@ -13,6 +13,7 @@ import { SellerTypeBadge, VerifiedBadge, ListingStatusBadge } from "@/components
 import { ImageGallery } from "@/components/vehicles/image-gallery";
 import { ContactActions } from "@/components/vehicles/contact-actions";
 import { ShareButton } from "@/components/vehicles/share-button";
+import { ViewTracker } from "@/components/analytics/view-tracker";
 import type { Vehicle } from "@/types/models";
 
 /** Sold stays reachable by URL with a badge; other non-public states 404 (spec §9). */
@@ -90,6 +91,7 @@ export default async function VehicleDetailPage({
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-6 pb-28 lg:pb-6">
+      <ViewTracker type="vehicle_view" vehicleId={vehicle.id} dealerId={vehicle.dealerId} />
       {/* Breadcrumb */}
       <nav className="mb-4 flex items-center gap-1 text-xs text-steel" aria-label="Breadcrumb">
         <Link href="/cars" className="hover:text-petrol">
