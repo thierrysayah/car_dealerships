@@ -8,7 +8,8 @@ export function dashboardPathForRole(role: PlatformRole | null | undefined): str
   switch (role) {
     case "platform_admin":
     case "platform_moderator":
-      return "/admin";
+      // TODO: route to /admin once the admin area (Phase 4/5) exists.
+      return "/dashboard/dealer";
     case "dealer_admin":
     case "dealer_member":
       return "/dashboard/dealer";

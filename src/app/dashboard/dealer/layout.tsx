@@ -1,8 +1,12 @@
 import { redirect } from "next/navigation";
 import Link from "next/link";
 import { getCurrentProfile } from "@/lib/permissions";
-import { getActiveDealerMembership } from "@/features/dealers/membership";
+import {
+  getActiveDealerMembership,
+  getMyDealerMemberships,
+} from "@/features/dealers/membership";
 import { DealerNav } from "@/components/dashboard/dealer-nav";
+import { DealerSwitcher } from "@/components/dashboard/dealer-switcher";
 import { PublicationPolicyBadge } from "@/components/dealers/publication-policy-badge";
 import { VerifiedBadge } from "@/components/ui/badges";
 
@@ -14,7 +18,10 @@ export default async function DealerDashboardLayout({
   const user = await getCurrentProfile();
   if (!user) redirect("/login?next=/dashboard/dealer");
 
-  const membership = await getActiveDealerMembership();
+  const [membership, memberships] = await Promise.all([
+    getActiveDealerMembership(),
+    getMyDealerMemberships(),
+  ]);
 
   if (!membership) {
     return (
@@ -49,7 +56,16 @@ export default async function DealerDashboardLayout({
             {membership.verificationStatus === "verified" && <VerifiedBadge />}
           </div>
         </div>
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-3">
+          {memberships.length > 1 && (
+            <DealerSwitcher
+              dealers={memberships.map((m) => ({
+                dealerId: m.dealerId,
+                dealerName: m.dealerName,
+              }))}
+              activeId={membership.dealerId}
+            />
+          )}
           <PublicationPolicyBadge policy={membership.publicationPolicy} />
           <Link
             href="/dashboard/dealer/inventory/new"
