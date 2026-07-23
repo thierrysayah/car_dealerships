@@ -40,10 +40,9 @@ export default async function DealerOverviewPage() {
 
   return (
     <div className="space-y-6">
-      {/* Quick pulse — last 30 days */}
+      {/* Quick pulse */}
       <section>
-        <div className="mb-3 flex items-center justify-between">
-          <p className="eyebrow">Last 30 days</p>
+        <div className="mb-3 flex items-center justify-end">
           <Link
             href="/dashboard/dealer/analytics"
             className="inline-flex items-center gap-1 font-data text-sm font-medium text-petrol hover:underline"
@@ -65,7 +64,7 @@ export default async function DealerOverviewPage() {
       {/* Top listings by views */}
       {glimpse.topByViews.length > 0 && (
         <section>
-          <p className="eyebrow mb-3">Top listings by views · 30 days</p>
+          <p className="eyebrow mb-3">Top listings by views</p>
           <div className="divide-y divide-line rounded-card border border-line bg-surface">
             {glimpse.topByViews.map((v, i) => (
               <div key={v.vehicleId} className="flex items-center justify-between px-4 py-3">
