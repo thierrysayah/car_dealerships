@@ -8,6 +8,7 @@ import { getMyDealerMemberships } from "@/features/dealers/membership";
 import { VehicleCard } from "@/components/vehicles/vehicle-card";
 import { DealerCard } from "@/components/dealers/dealer-card";
 import { SearchBar } from "@/components/marketplace/search-bar";
+import { DealerHomeBoard } from "@/components/dealers/dealer-home-board";
 import { HeroWireframe } from "@/components/hero-wireframe";
 import { HERO_WIREFRAMES } from "@/lib/wireframes";
 
@@ -61,23 +62,6 @@ export default async function HomePage() {
             <Suspense fallback={<div className="h-[46px] rounded-tag bg-paper/10" />}>
               <SearchBar />
             </Suspense>
-            {/* Platform stats — a dealer-tier insight into marketplace scale + traffic. */}
-            {isDealerTier && (
-              <div className="mt-3 flex flex-wrap gap-x-6 gap-y-1 font-data text-sm text-paper/70">
-                <span>
-                  <span className="font-semibold text-paper">
-                    {stats.activeVehicles.toLocaleString()}
-                  </span>{" "}
-                  vehicles listed
-                </span>
-                <span>
-                  <span className="font-semibold text-paper">
-                    {stats.totalPageViews.toLocaleString()}
-                  </span>{" "}
-                  page views
-                </span>
-              </div>
-            )}
           </div>
 
           <div className="mt-4 flex flex-wrap gap-2">
@@ -108,6 +92,15 @@ export default async function HomePage() {
           </dl>
         </div>
       </section>
+
+      {/* Dealer-tier board — marketplace pulse + jump to analytics. */}
+      {isDealerTier && (
+        <DealerHomeBoard
+          activeVehicles={stats.activeVehicles}
+          totalPageViews={stats.totalPageViews}
+          viewsByDay={stats.viewsByDay}
+        />
+      )}
 
       {/* Latest listings */}
       <section className="mx-auto max-w-6xl px-4 py-12">
